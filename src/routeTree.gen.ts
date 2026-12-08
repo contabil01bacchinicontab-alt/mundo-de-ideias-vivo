@@ -10,33 +10,102 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as AdesivosRouteImport } from './routes/adesivos'
+import { Route as ConfiguracoesRouteImport } from './routes/configuracoes'
+import { Route as ModelosRouteImport } from './routes/modelos'
+import { Route as CadernoIdRouteImport } from './routes/caderno.$id'
+import { Route as PaginaIdRouteImport } from './routes/pagina.$id'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AdesivosRoute = AdesivosRouteImport.update({
+  id: '/adesivos',
+  path: '/adesivos',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ConfiguracoesRoute = ConfiguracoesRouteImport.update({
+  id: '/configuracoes',
+  path: '/configuracoes',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ModelosRoute = ModelosRouteImport.update({
+  id: '/modelos',
+  path: '/modelos',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const CadernoIdRoute = CadernoIdRouteImport.update({
+  id: '/caderno/$id',
+  path: '/caderno/$id',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const PaginaIdRoute = PaginaIdRouteImport.update({
+  id: '/pagina/$id',
+  path: '/pagina/$id',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/adesivos': typeof AdesivosRoute
+  '/configuracoes': typeof ConfiguracoesRoute
+  '/modelos': typeof ModelosRoute
+  '/caderno/$id': typeof CadernoIdRoute
+  '/pagina/$id': typeof PaginaIdRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/adesivos': typeof AdesivosRoute
+  '/configuracoes': typeof ConfiguracoesRoute
+  '/modelos': typeof ModelosRoute
+  '/caderno/$id': typeof CadernoIdRoute
+  '/pagina/$id': typeof PaginaIdRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/adesivos': typeof AdesivosRoute
+  '/configuracoes': typeof ConfiguracoesRoute
+  '/modelos': typeof ModelosRoute
+  '/caderno/$id': typeof CadernoIdRoute
+  '/pagina/$id': typeof PaginaIdRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/'
+  fullPaths:
+    | '/'
+    | '/adesivos'
+    | '/configuracoes'
+    | '/modelos'
+    | '/caderno/$id'
+    | '/pagina/$id'
   fileRoutesByTo: FileRoutesByTo
-  to: '/'
-  id: '__root__' | '/'
+  to:
+    | '/'
+    | '/adesivos'
+    | '/configuracoes'
+    | '/modelos'
+    | '/caderno/$id'
+    | '/pagina/$id'
+  id:
+    | '__root__'
+    | '/'
+    | '/adesivos'
+    | '/configuracoes'
+    | '/modelos'
+    | '/caderno/$id'
+    | '/pagina/$id'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  AdesivosRoute: typeof AdesivosRoute
+  ConfiguracoesRoute: typeof ConfiguracoesRoute
+  ModelosRoute: typeof ModelosRoute
+  CadernoIdRoute: typeof CadernoIdRoute
+  PaginaIdRoute: typeof PaginaIdRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -48,11 +117,51 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/adesivos': {
+      id: '/adesivos'
+      path: '/adesivos'
+      fullPath: '/adesivos'
+      preLoaderRoute: typeof AdesivosRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/configuracoes': {
+      id: '/configuracoes'
+      path: '/configuracoes'
+      fullPath: '/configuracoes'
+      preLoaderRoute: typeof ConfiguracoesRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/modelos': {
+      id: '/modelos'
+      path: '/modelos'
+      fullPath: '/modelos'
+      preLoaderRoute: typeof ModelosRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/caderno/$id': {
+      id: '/caderno/$id'
+      path: '/caderno/$id'
+      fullPath: '/caderno/$id'
+      preLoaderRoute: typeof CadernoIdRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/pagina/$id': {
+      id: '/pagina/$id'
+      path: '/pagina/$id'
+      fullPath: '/pagina/$id'
+      preLoaderRoute: typeof PaginaIdRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  AdesivosRoute: AdesivosRoute,
+  ConfiguracoesRoute: ConfiguracoesRoute,
+  ModelosRoute: ModelosRoute,
+  CadernoIdRoute: CadernoIdRoute,
+  PaginaIdRoute: PaginaIdRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
