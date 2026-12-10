@@ -2,6 +2,20 @@ import { toPng } from "html-to-image";
 import { jsPDF } from "jspdf";
 import type { AppState } from "./types";
 
+/** Gera o PDF como arquivo (Blob) para compartilhar. */
+export async function pdfBlobFromNodes(nodes: HTMLElement[]): Promise<Blob> {
+  if (!nodes.length) throw new Error("Nenhuma página selecionada");
+  const pdf = new jsPDF({ orientation: "portrait", unit: "mm", format: "a4" });
+  for (let i = 0; i < nodes.length; i++) {
+    const node = nodes[i];
+    if (!node) continue;
+    const img = await toPng(node, { pixelRatio: 2, cacheBust: true, backgroundColor: "#ffffff" });
+    if (i > 0) pdf.addPage();
+    pdf.addImage(img, "PNG", 0, 0, 210, 297);
+  }
+  return pdf.output("blob");
+}
+
 /** Gera um PDF A4 vertical a partir de nós DOM de página (794x1123). */
 export async function exportNodesToPdf(nodes: HTMLElement[], filename: string) {
   if (!nodes.length) throw new Error("Nenhuma página para exportar");

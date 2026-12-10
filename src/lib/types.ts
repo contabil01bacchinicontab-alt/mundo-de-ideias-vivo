@@ -1,6 +1,11 @@
 export type PaperType =
   | "lisa" | "pautada" | "quadriculada" | "pontilhada" | "cornell"
-  | "checklist" | "musical" | "planner";
+  | "checklist" | "musical" | "planner" | "fichario";
+
+export type Binding = "nenhuma" | "espiral" | "furos";
+export type DecorArea = "header" | "footer" | "canto-se" | "canto-sd" | "canto-ie" | "canto-id" | "borda";
+/** Arte de decoração: id de adesivo, "user:<id>" (imagem da usuária) ou "slot" (espaço vazio para figurinha). */
+export type DecorArt = string;
 
 export type ElementType = "text" | "postit" | "checklist" | "frame" | "image" | "sticker";
 
@@ -20,6 +25,8 @@ export interface PageElement {
   sticker?: string;    // id do adesivo
   borderStyle?: "solid" | "dashed" | "dotted" | "double";
   opacity?: number;
+  /** Privado: pode ser ocultado ao compartilhar. */
+  private?: boolean;
 }
 
 export interface Stroke {
@@ -41,6 +48,10 @@ export interface Page {
   lineColor: string;
   elements: PageElement[];
   strokes: Stroke[];
+  /** Folha da biblioteca (decoração, encadernação, margem). Páginas antigas não têm. */
+  sheetId?: string;
+  binding?: Binding;
+  decorOverrides?: Partial<Record<DecorArea, DecorArt>>;
   createdAt: number;
   updatedAt: number;
 }
@@ -65,6 +76,8 @@ export interface Notebook {
   updatedAt: number;
 }
 
+export interface UserArt { id: string; name: string; data: string }
+
 export interface CustomFont { id: string; name: string; data: string }
 
 export interface Settings {
@@ -79,6 +92,7 @@ export interface AppState {
   notebooks: Notebook[];
   pages: Page[];
   fonts: CustomFont[];
+  userArt: UserArt[];
   settings: Settings;
   recent: { pageId: string; at: number }[];
 }

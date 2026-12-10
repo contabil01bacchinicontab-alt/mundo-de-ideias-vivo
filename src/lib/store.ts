@@ -1,6 +1,7 @@
 import { useSyncExternalStore } from "react";
 import { get, set } from "idb-keyval";
 import type { AppState, Notebook, Page, PageElement, PaperType, Section, Stroke, Settings } from "./types";
+import { pageFromSheet, getSheet } from "./sheets";
 
 const KEY = "meu-mundo-de-ideias:v1";
 
@@ -11,6 +12,7 @@ export const emptyState = (): AppState => ({
   notebooks: [],
   pages: [],
   fonts: [],
+  userArt: [],
   settings: { theme: "lavanda", dark: false, view: "grade", stylusOnly: false },
   recent: [],
 });
@@ -36,6 +38,7 @@ export function normalize(raw: Partial<AppState>): AppState {
       sectionId: p.sectionId ?? null,
     })),
     fonts: Array.isArray(raw.fonts) ? raw.fonts : [],
+    userArt: Array.isArray(raw.userArt) ? raw.userArt : [],
     settings: { ...base.settings, ...(raw.settings ?? {}) },
     recent: Array.isArray(raw.recent) ? raw.recent : [],
   };
@@ -241,6 +244,13 @@ export function movePage(id: string, dir: -1 | 1) {
   });
 }
 
+/** Nova página a partir de uma folha da biblioteca. */
+export function addSheetPage(nbId: string, sectionId: string | null, sheetId: string): Page | undefined {
+  const sh = getSheet(sheetId);
+  if (!sh) return;
+  return addPage(nbId, sectionId, undefined, pageFromSheet(sh));
+}
+
 export function setPaper(id: string, paper: PaperType) { updatePage(id, { paper }); }
 
 export function touchRecent(pageId: string) {
@@ -287,6 +297,14 @@ export function updateSettings(patch: Partial<Settings>) {
 export function addFont(name: string, data: string) {
   update((s) => ({ ...s, fonts: [...s.fonts, { id: uid(), name, data }] }));
 }
+export function addUserArt(name: string, data: string) {
+  const art = { id: uid(), name, data };
+  update((s) => ({ ...s, userArt: [...s.userArt, art] }));
+  return art;
+}
+export function removeUserArt(id: string) {
+  update((s) => ({ ...s, userArt: s.userArt.filter((a) => a.id !== id) }));
+}
 export function removeFont(id: string) {
   update((s) => ({ ...s, fonts: s.fonts.filter((f) => f.id !== id) }));
 }
@@ -303,7 +321,9 @@ export function mergeBackup(raw: unknown): { notebooks: number; pages: number } 
     b.pages.forEach((p) => pgs.set(p.id, p));
     const fonts = new Map(s.fonts.map((f) => [f.id, f]));
     b.fonts.forEach((f) => fonts.set(f.id, f));
-    return { ...s, notebooks: [...nbs.values()], pages: [...pgs.values()], fonts: [...fonts.values()] };
+    const art = new Map(s.userArt.map((a) => [a.id, a]));
+    b.userArt.forEach((a) => art.set(a.id, a));
+    return { ...s, notebooks: [...nbs.values()], pages: [...pgs.values()], fonts: [...fonts.values()], userArt: [...art.values()] };
   });
   return { notebooks: b.notebooks.length, pages: b.pages.length };
 }
