@@ -72,6 +72,27 @@ A desenvolver: escrever direto nas linhas da pauta (caixa de texto que encaixa n
 - Navegador (Playwright): criar caderno → adicionar 3 folhas de temas diferentes → reordenar → duplicar → escrever texto e traço → recarregar e conferir tudo; trocar folha preserva anotações; enviar imagem num slot; PDF gera.
 - Visual: capturas em largura de tablet (1280×800 e 800×1280) e desktop.
 
+## 10. Compartilhar anotações nas redes sociais
+Tudo é gerado no próprio aparelho; nada é enviado sozinho, sem login nem senha.
+
+- Editor: botão "Compartilhar" na barra superior abre a tela "Exportar/Compartilhar".
+- O que sai na imagem: somente a folha (fundo decorado, pautas, encadernação, elementos, textos e traços), sem menus, alças de seleção ou controles.
+- Formatos: página inteira, quadrado 1:1 (1080×1080), retrato 4:5 (1080×1350) e story 9:16 (1080×1920); arquivo PNG ou JPG (qualidade ajustável).
+- Prévia ao vivo com ajuste/corte (arrastar e aproximar a folha dentro da moldura do formato). O ajuste é só da exportação: a página original não muda.
+- Fundo: folha atual ou fundo neutro (lilás claro, branco, rosa pastel) ao redor da folha.
+- Privacidade: marcar elementos como "privado" (novo campo opcional `private?: boolean` no elemento) e a opção "ocultar privados" na exportação; também é possível desmarcar elementos só para esta imagem.
+- Envio: menu nativo do aparelho (Web Share API com arquivo) quando disponível; senão botão "Baixar imagem". Também "Copiar imagem" no desktop quando suportado.
+- Várias páginas: no caderno, modo "Selecionar páginas" para gerar um PDF A4 só com as escolhidas e compartilhar pelo mesmo menu (ou baixar).
+
+Como fazer (técnico): a página é renderizada fora da tela pelo `PageView` (o mesmo usado no PDF, já sem controles) e convertida em imagem por `html-to-image` em escala 2–3× (~1600–2400px de largura), depois composta num canvas no tamanho do formato com o corte escolhido. Fontes próprias e imagens já estão como dataURL, então entram na imagem. Novo componente `ShareDialog` e utilitário `src/lib/share-image.ts`; reaproveita `export.ts` para o PDF de páginas selecionadas.
+
+Limitações: compartilhar arquivo pelo menu nativo funciona no Chrome Android e Safari; no Chrome/Firefox desktop costuma faltar, aí vale o download. O compartilhamento precisa partir de um toque do usuário. Imagens muito grandes podem ser lentas em tablets mais simples; a escala é reduzida automaticamente se faltar memória.
+
+Testes:
+- Unitários: cálculo de dimensões de cada formato (1080×1080, 1080×1350, 1080×1920) e do corte; filtro de elementos privados; página original idêntica antes e depois de exportar.
+- Navegador desktop: gerar PNG e JPG, conferir tamanho em pixels, conferir na imagem que não há alças nem barras do app, que texto e traços aparecem, e que sem Web Share o download acontece.
+- Android (largura de tablet e celular simulada + teste manual em aparelho real, que não consigo fazer daqui): menu nativo abre com o arquivo, qualidade legível no story, PDF de páginas selecionadas.
+
 ## Ordem de execução
 1. Modelo + normalize + testes de compatibilidade.
 2. SheetBg realista (pautas, margem, encadernação, textura).
@@ -79,7 +100,8 @@ A desenvolver: escrever direto nas linhas da pauta (caixa de texto que encaixa n
 4. Rota Biblioteca + SheetPicker + início.
 5. Integração no caderno e editor (slots, folhear, arrastar).
 6. Melhorias de escrita (suavização, pressão, borracha parcial, zoom).
-7. Testes no navegador.
+7. Compartilhar (imagem, formatos, privados, menu nativo, PDF de páginas selecionadas).
+8. Testes no navegador.
 
 ## Fora desta etapa
 Login, nuvem e sincronização (mantido modo local).
